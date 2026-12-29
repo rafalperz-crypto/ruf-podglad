@@ -7936,6 +7936,34 @@ const B = { Construction: 'Single-piece carbon', Frets: 'Stainless steel', Strap
 /* price null = we don't have it yet: the page shows "Price on request" instead of a number */
 const G = [
   [
+    'spaghetti-batman',
+    'Spaghetti Batman',
+    'Schrödinger',
+    7,
+    4999,
+    'Fixed',
+    'Black',
+    ['spag-batman1', 'spag-batman2', 'spag-batman3', 'spag-batman4', 'spag-batman5'],
+    'Spaghetti carbon on the body, neck and headstock, with real wood set into the front. The inlays glow green in the dark.',
+    [
+      '26.5"',
+      'Seymour Duncan Nazgûl and Sentient',
+      'Black Diamond Richlite',
+      'Heavy Ruffaine',
+      'Hipshot bridge and locking tuners',
+      {
+        Carbon: 'Spaghetti, on the body, neck and headstock',
+        Top: 'Natural wood set into the carbon, body and headstock',
+        Finish: 'Satin, black burst on the edges',
+        Inlays: 'Custom at the 12th fret, hexes elsewhere, green Luminlay',
+        'Side dots': 'Green Luminlay',
+        'Hardware colour': 'Black, gold saddles',
+        Controls: 'Volume, tone, blade switch',
+        Weight: '4.64 kg / 10.2 lb',
+      },
+    ],
+  ],
+  [
     'onlyruf',
     'OnlyRuf',
     'Schrödinger',
@@ -8068,7 +8096,7 @@ const G = [
   im,
   d,
   low,
-  sp: { Scale: x[0] && sc(x[0]), Pickups: x[1], Fretboard: x[2], Core: x[3], Hardware: x[4] },
+  sp: { Scale: x[0] && sc(x[0]), Pickups: x[1], Fretboard: x[2], Core: x[3], Hardware: x[4], ...x[5] },
 }));
 const HO = 'the fretboard, all the electronics and the finish',
   HF = [
