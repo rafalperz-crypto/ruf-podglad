@@ -4444,6 +4444,46 @@ html:has(.building) {
   font: inherit;
   font-size: 16px;
 }
+.bld .cl > button.nc {
+  width: auto;
+  padding: 0 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.bld .wish {
+  margin-top: 26px;
+}
+.bld .wish span {
+  display: block;
+  margin: 4px 0 10px;
+}
+.bld .wish textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.bld .fx {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  columns: 2 260px;
+}
+.bld .fx li {
+  padding: 5px 0;
+  break-inside: avoid;
+}
+.bld .fx span {
+  opacity: 0.7;
+}
+.bld .fx b {
+  font-weight: 500;
+}
 </style>
 <script src="bld.js?v=e1af30b0"></script><script>(function () {
 /* RUF builder. One file, no libraries. The guitar is a real CAD render split into layers of light,
@@ -4474,21 +4514,38 @@ const COL = [
   ['Silver grey', '#8e9296'],
   ['Black', '#0c0c0d'],
 ];
+/* Richlite pictures come straight from the maker's site, the colour underneath shows until they load */
+const RLT = n => `https://www.richlite.com/cdn/shop/files/${n}?v=1757607967&width=240`;
 const BOARD = [
-  ['black', 'Black Diamond', 0, '#0d0d0e'],
-  ['maple', 'Maple Valley', 0, '#c99a5b'],
-  ['rosedale', 'Rosedale', 150, '#4a2415'],
-  ['redstone', 'Redstone', 150, '#6d1a16'],
-  ['choc', 'Chocolate Glacier', 150, '#2f1b12'],
-  ['browns', 'Browns Point', 150, '#7a5231'],
-  ['grays', 'Grays Harbor', 150, '#3d4043'],
-  ['blue', 'Blue Canyon', 150, '#1c2f4d'],
+  ['black', 'Black Diamond', 0, '#0d0d0e', '0470e8bd-656baf_3a900023e419406abded3250a2b8d40e_mv2.jpg'],
+  ['maple', 'Maple Valley', 0, '#c99a5b', '993b4b91-656baf_b4d7eb587bfa4d0fa06ee6725a42249d_mv2.jpg'],
+  ['rosedale', 'Rosedale', 150, '#4a2415', '73d6ed27-656baf_2fe27a1434bd4905bb7acfb2d5486a54_mv2.jpg'],
+  ['redstone', 'Redstone', 150, '#6d1a16', 'c0051bc5-656baf_e474404d6512426ab88a28bfaea27b38_mv2.jpg'],
+  ['choc', 'Chocolate Glacier', 150, '#2f1b12', 'e4554574-656baf_cc21a3a230694dcab25d2991eb820acc_mv2.jpg'],
+  ['browns', 'Browns Point', 150, '#7a5231', '163f86b1-656baf_56a94a0d20a944a7a822f3e665094199_mv2.jpg'],
+  ['grays', 'Grays Harbor', 150, '#3d4043', '459ffaac-656baf_95a3664e29f74dcf8b628272f88da459_mv2.jpg'],
+  ['blue', 'Blue Canyon', 150, '#1c2f4d', 'abf7c04a-656baf_97139c2276854f4e9e060765a564cdb7_mv2.jpg'],
+];
+const LAYERS = [
+  ['columbia', 'Columbia', 'd41bf777-22ae66_1e91f60c22a946edbddf5e6f5ffb8a49_mv2.png'],
+  ['dragontail', 'Dragontail', '649c51aa-22ae66_448d107076094e64bb2eaffa2d61fef8_mv2.png'],
+  ['forbidden', 'Forbidden', '1e6abb49-22ae66_f228e4db764646f29d2e10cd0ad3601f_mv2.png'],
+  ['sloan', 'Sloan', 'ad76486d-22ae66_56503b150209463e877f8bbe105cc59f_mv2.png'],
+  ['eldorado', 'Eldorado', 'e0d5c383-22ae66_c5cb51ec11b9489ba10234c59bb89126_mv2.png'],
+  ['glacier', 'Glacier', '04fc71a9-22ae66_e501af8ae2314a5c85cf2a544d8e66e3_mv2.png'],
+  ['luna', 'Luna', 'd2a34ac8-22ae66_282ddb065a0a4ad3bb4b388006d252bb_mv2.png'],
 ];
 const isS = s => s.model === 'schrodinger',
   six = s => s.strings === '6',
   bass = s => s.model === 'bohr',
-  paint = s => s.top === 'paint';
-/* step, id, title, level (1 Master, 2 Doctor, 3 Professor), live = visible in the preview, options [id,label,price,extra] */
+  gtr = s => !bass(s),
+  headless = s => bass(s) && s.hl === 'hl',
+  paint = s => s.top === 'paint',
+  flat = s => paint(s) && s.fx === 'solid',
+  B_ONLY = ['hipb', 'rbt', 'hs', 'rv'];
+/* Prices and rules: RAFAŁ 29-30 Dec 2026, sheet "Konfigurator 07.2025", tabs "2027 - gitary" and "2027 - bas".
+   step, id, title, level (unused), live = visible in the preview, options [id, label, price, note, swatch, 'from' = priced by hand from this amount]
+   extras: if = the group exists, hid = fixed, so not shown but listed in the summary, only = the option exists, no = why it can't be picked now, pr = price rule */
 const G = [
   [
     'shape',
@@ -4515,16 +4572,13 @@ const G = [
     0,
     [
       ['6', 'Six', 0],
-      ['7', 'Seven', 200],
+      ['7', 'Seven', 150],
       ['5', 'Five', 0],
     ],
     {
-      no: (s, o) =>
-        o === '5'
-          ? !bass(s) && 'Five strings come with the Bohr bass.'
-          : bass(s)
-            ? 'The Bohr is a five-string.'
-            : o === '7' && !['schrodinger', 'vinci'].includes(s.model) && 'Seven strings fit the Schrödinger and the Vinci.',
+      hid: bass,
+      only: (s, o) => bass(s) === (o === '5'),
+      no: (s, o) => o === '7' && !['schrodinger', 'vinci'].includes(s.model) && 'Seven strings fit the Schrödinger and the Vinci.',
     },
   ],
   [
@@ -4534,16 +4588,16 @@ const G = [
     2,
     0,
     [
-      ['std', 'Our standard', 0, '25.5 in / 648 mm, seven strings 26.5 in / 673 mm'],
-      ['27', '27 in / 686 mm', 250, 'Tighter low strings'],
-      ['multi', 'Multiscale', 500, 'Longer low strings, shorter high ones'],
-      ['tt', 'True Temperament', 1100, 'Curved frets for purer chords'],
+      ['std', 'Our standard', 0, s => (s.strings === '7' ? '26.5 in / 673 mm' : '25.5 in / 648 mm')],
+      ['27', '27 in / 686 mm', 250, 'Baritone, tighter low strings'],
+      ['255', '25.5 in / 648 mm', 250, 'Shorter than our usual seven'],
+      ['multi', 'Multiscale', 250, 'Longer low strings, shorter high ones'],
+      ['tt', 'True Temperament', 1200, 'Curved frets for purer chords'],
+      ['bass', 'Multiscale', 0, '34 to 36 in / 864 to 914 mm'],
     ],
     {
-      no: (s, o) =>
-        bass(s)
-          ? o !== 'std' && 'The Bohr is already multiscale, 34 to 36 in / 864 to 914 mm.'
-          : o === '27' && !six(s) && 'The 27 in scale is for six strings.',
+      hid: bass,
+      only: (s, o) => (bass(s) ? o === 'bass' : o !== 'bass' && (o !== '27' || six(s)) && (o !== '255' || !six(s))),
     },
   ],
   [
@@ -4558,6 +4612,18 @@ const G = [
     ],
   ],
   [
+    'shape',
+    'hl',
+    'Headstock',
+    3,
+    0,
+    [
+      ['h', 'With a headstock', 0],
+      ['hl', 'Headless', 300, 'Riviera bridge, nut and string anchors, all in this price'],
+    ],
+    { if: bass },
+  ],
+  [
     'finish',
     'top',
     'What do you want to see?',
@@ -4566,8 +4632,9 @@ const G = [
     [
       ['paint', 'Paint', 0, 'Any plain colour, neck and headstock stay carbon'],
       ['carbon', 'Open carbon', 0, 'The real load-bearing weave, with a soft black edge'],
-      ['cloth', 'Printed fabric', 500, 'Your own picture, or one of ours'],
-      ['wood', 'Wood veneer', 500, 'A thin sheet of real wood over the carbon'],
+      ['cloth', 'Printed fabric', 400, 'Your own picture, or one of ours'],
+      ['wood', 'Wood veneer', 400, 'A thin sheet of real wood over the carbon'],
+      ['own', 'Something of your own', 1000, 'You name it. We can laminate almost anything', null, 'from'],
     ],
   ],
   [
@@ -4578,8 +4645,8 @@ const G = [
     1,
     [
       ['twill', 'Twill', 0, 'The classic weave'],
-      ['spag', 'Spaghetti', 400, 'Long strands, thrown by hand'],
-      ['forged', 'Forged', 300, 'Short chips, never the same twice'],
+      ['spag', 'Spaghetti', 300, 'Long strands, thrown by hand'],
+      ['forged', 'Forged', 250, 'Short chips, never the same twice'],
     ],
     { if: s => s.top === 'carbon' },
   ],
@@ -4591,7 +4658,7 @@ const G = [
     1,
     [
       ['no', 'Clear', 0],
-      ['yes', 'Transparent colour', 350],
+      ['yes', 'Transparent colour', 250, 'A tinted clear coat, the weave shows through'],
     ],
     { if: s => s.top === 'carbon' },
   ],
@@ -4631,17 +4698,28 @@ const G = [
     1,
     [
       ['solid', 'Solid', 0],
-      ['pearl', 'Pearl', 250],
+      ['pearl', 'Pearl', 150],
+      ['cham', 'Chameleon', 250],
       ['sparkle', 'Sparkle', 300],
-      ['cham', 'Chameleon', 350],
-      ['spl', 'One-colour splatter', 200],
-      ['spl2', 'Many-colour splatter', 300],
+      ['spl', 'One-colour splatter', 150],
+      ['spl2', 'Many-colour splatter', 250, 'Two or three colours'],
       ['crack', 'Two-colour crackle', 500],
-      ['camo', 'Carbon camo', 500, 'Bare carbon showing through the paint'],
+      ['camo', 'Carbon camo', 400, 'Bare carbon showing through the paint'],
+      ['gfx', 'Custom painted graphics', 1000, 'Your own artwork, painted by hand', null, 'from'],
     ],
     { if: paint },
   ],
-  ['finish', 'color2', 'Second colour', 2, 1, null, { ty: 'color', if: s => paint(s) && ['cham', 'spl', 'spl2', 'crack'].includes(s.fx) }],
+  [
+    'finish',
+    'color2',
+    s => (s.fx === 'spl' ? 'Splatter colour' : s.fx === 'spl2' ? 'First splatter colour' : 'Second colour'),
+    2,
+    1,
+    null,
+    { ty: 'color', if: s => paint(s) && ['cham', 'spl', 'spl2', 'crack'].includes(s.fx) },
+  ],
+  ['finish', 'color3', 'Second splatter colour', 2, 1, null, { ty: 'color', if: s => paint(s) && s.fx === 'spl2' }],
+  ['finish', 'color4', 'Third splatter colour', 2, 1, null, { ty: 'color', nul: 1, if: s => paint(s) && s.fx === 'spl2' }],
   [
     'finish',
     'burst',
@@ -4650,19 +4728,27 @@ const G = [
     1,
     [
       ['no', 'No burst', 0],
-      ['black', 'Black', 100],
-      ['col', 'Any colour', 150],
+      ['black', 'Black', 0],
+      ['col', 'Any colour', 100],
+      ['dual', 'Two colours', 200],
       ['forged', 'Forged carbon', 300],
     ],
     {
-      pr: (s, o, p) => (o === 'black' && !paint(s) ? 0 : p),
-      no: (s, o) =>
-        o === 'no' && !paint(s)
-          ? 'Carbon, fabric and wood tops need a burst to hide the edge. Black costs nothing.'
-          : o === 'forged' && !paint(s) && 'The forged burst goes with paint.',
+      if: s => s.top !== 'own',
+      only: (s, o) => o === 'black' || paint(s) === (o !== 'forged'),
+      no: (s, o) => ['col', 'dual'].includes(o) && !flat(s) && 'Coloured bursts go with a solid colour.',
     },
   ],
-  ['finish', 'bcolor', 'Burst colour', 2, 1, null, { ty: 'color', if: s => s.burst === 'col' }],
+  [
+    'finish',
+    'bcolor',
+    s => (s.burst === 'dual' ? 'Burst colour, inside' : 'Burst colour'),
+    2,
+    1,
+    null,
+    { ty: 'color', if: s => s.top !== 'own' && ['col', 'dual'].includes(s.burst) },
+  ],
+  ['finish', 'bcolor2', 'Burst colour, at the edge', 2, 1, null, { ty: 'color', if: s => s.top !== 'own' && s.burst === 'dual' }],
   [
     'finish',
     'bsize',
@@ -4670,11 +4756,11 @@ const G = [
     3,
     1,
     [
-      ['s', 'Just the edge', 0],
-      ['m', 'Classic', 0],
-      ['l', 'Wide', 0],
+      ['s', 'Just the edge', 0, 'You barely see it'],
+      ['m', 'Medium', 0, '1 to 2 cm / 0.4 to 0.8 in'],
+      ['l', 'Wide', 0, '2.5 to 3 cm / 1 to 1.2 in'],
     ],
-    { if: s => s.burst !== 'no' },
+    { if: s => s.top !== 'own' && s.burst !== 'no' },
   ],
   [
     'finish',
@@ -4685,7 +4771,7 @@ const G = [
     [
       ['satin', 'Satin', 0, 'Dry to the touch, few reflections'],
       ['semi', 'Semi-gloss', 0],
-      ['gloss', 'High gloss', 600, 'Mirror finish'],
+      ['gloss', 'High gloss', 490, 'Mirror finish'],
     ],
   ],
   [
@@ -4701,23 +4787,16 @@ const G = [
     { if: s => s.sheen === 'gloss' },
   ],
   [
-    'neck',
-    'head',
-    'Front of the headstock',
-    2,
-    1,
+    'finish',
+    'mods',
+    'Finish extras',
+    3,
+    0,
     [
-      ['carbon', 'Open carbon', 0],
-      ['match', 'Like the body', 100],
+      ['anti', 'Antibacterial coating', 350],
+      ['relic', 'Relic', 500, 'Worn by hand, as much as you like'],
     ],
-    {
-      no: (s, o) =>
-        o === 'match' &&
-        s.top !== 'paint' &&
-        (s.top === 'carbon'
-          ? 'It already matches, the whole guitar is open carbon.'
-          : 'Fabric and wood stay on the body. The headstock shows carbon.'),
-    },
+    { ty: 'multi' },
   ],
   [
     'neck',
@@ -4728,45 +4807,103 @@ const G = [
     [
       ['carbon', 'Open carbon', 0],
       ['match', 'Painted like the body', 0],
-      ['custom', 'Something else', 300],
     ],
-    {},
+    { no: (s, o) => o === 'match' && !paint(s) && 'That goes with a painted body.' },
   ],
   [
     'neck',
-    'board',
-    'Fretboard',
+    'ncarb',
+    s => (headless(s) ? 'Neck carbon' : 'Neck and headstock carbon'),
+    3,
+    1,
+    [
+      ['twill', 'Twill', 0],
+      ['spag', 'Spaghetti', 150],
+      ['forged', 'Forged', 100],
+    ],
+    { if: s => s.nlook === 'carbon' },
+  ],
+  [
+    'neck',
+    'head',
+    'Front of the headstock',
     2,
     1,
-    BOARD.map(b => [b[0], b[1], b[2], null, b[3]]),
-    { ty: 'sw', s: 'Richlite, a paper composite. It looks like wood and stays put.' },
+    [
+      ['carbon', 'Open carbon', 0],
+      ['match', 'Like the body', 50],
+    ],
+    {
+      if: s => !headless(s),
+      no: (s, o) =>
+        o === 'match' &&
+        !paint(s) &&
+        (s.top === 'carbon'
+          ? 'It already matches, the whole guitar is open carbon.'
+          : 'Fabric and wood stay on the body. The headstock shows carbon.'),
+    },
+  ],
+  [
+    'neck',
+    'hback',
+    'Back of the headstock',
+    3,
+    0,
+    [
+      ['carbon', 'Open carbon', 0],
+      ['match', 'Painted like the body', 0],
+    ],
+    { if: s => !headless(s), no: (s, o) => o === 'match' && !paint(s) && 'That goes with a painted body.' },
   ],
   [
     'neck',
     'multi',
-    'Layered fretboard',
+    'Fretboard',
     3,
     0,
     [
       ['no', 'One colour', 0],
-      ['yes', 'Many colours', 200],
+      ['yes', 'Layers of colour', 200],
     ],
-    { no: (s, o) => o === 'yes' && !six(s) && 'Layered boards are for six strings.' },
+    { hid: bass, only: (s, o) => o === 'no' || gtr(s), no: (s, o) => o === 'yes' && !six(s) && 'Layered boards are for six strings.' },
+  ],
+  [
+    'neck',
+    'board',
+    'Fretboard colour',
+    2,
+    1,
+    BOARD.map(b => [b[0], b[1], b[2], null, b[3], , RLT(b[4])]),
+    {
+      ty: 'sw',
+      s: 'Richlite, a paper composite. It looks like wood and stays put.',
+      if: s => s.multi === 'no',
+      only: (s, o) => gtr(s) || ['black', 'maple'].includes(o),
+    },
+  ],
+  [
+    'neck',
+    'layer',
+    'Which layers?',
+    3,
+    0,
+    LAYERS.map(b => [b[0], b[1], 0, null, '#77706a', , RLT(b[2])]),
+    { ty: 'sw', s: 'Richlite, a paper composite. It looks like wood and stays put.', if: s => s.multi === 'yes' },
   ],
   [
     'neck',
     'bind',
-    'Binding',
+    'Fretboard binding',
     3,
-    0,
+    1,
     [
       ['no', 'None', 0],
-      ['w', 'White', 200],
-      ['b', 'Black', 200],
-      ['ab', 'Abalone look', 250],
-      ['p', 'Pearl look', 250],
-      ['t', 'Tortoiseshell look', 250],
-      ['x', 'Something else', 300],
+      ['w', 'White', 150],
+      ['b', 'Black', 150],
+      ['ab', 'Abalone look', 150],
+      ['p', 'Pearl look', 150],
+      ['t', 'Tortoiseshell look', 150],
+      ['x', 'Many layers', 150],
     ],
   ],
   [
@@ -4778,8 +4915,8 @@ const G = [
     [
       ['no', 'None', 0],
       ['hex', 'Hex', 0],
-      ['ring', 'Hex rings', 100],
-      ['block', 'Hex blocks', 100],
+      ['ring', 'Hex rings', 0],
+      ['block', 'Hex blocks', 0],
       ['own', 'Your own drawing', 300],
     ],
   ],
@@ -4794,10 +4931,8 @@ const G = [
       ['u', 'Offset up', 0, 'Bass side'],
       ['d', 'Offset down', 0, 'Treble side'],
       ['o', 'Offset mixed', 0, 'Bass side to fret 12, then treble'],
-      ['12', '12th fret only', 0],
-      ['x', 'Custom', 100, 'You pick the frets'],
     ],
-    { if: s => ['hex', 'ring', 'block'].includes(s.inlay) },
+    { if: s => ['hex', 'ring', 'block'].includes(s.inlay), only: (s, o) => o === 'c' || s.inlay !== 'block' },
   ],
   [
     'neck',
@@ -4812,6 +4947,7 @@ const G = [
       ['g', 'Glow in the dark', 200, null, '#b6f7b0'],
       ['a', 'Abalone', 300, null, '#5fb3a8'],
       ['p', 'Mother of pearl', 300, null, '#f3ecf5'],
+      ['x', 'Your own material', 500, null, 'any'],
     ],
     { ty: 'sw', if: s => s.inlay !== 'no' },
   ],
@@ -4831,27 +4967,11 @@ const G = [
     'frets',
     'Frets',
     2,
-    1,
+    0,
     [
       ['ss', 'Stainless steel', 0],
-      ['evo', 'EVO gold', 300],
+      ['x', 'Something else', 150],
     ],
-  ],
-  [
-    'hard',
-    'hw',
-    'Hardware colour',
-    2,
-    1,
-    [
-      ['black', 'Black', 0, null, '#17171a'],
-      ['cosmo', 'Cosmo black', 50, null, '#55565c'],
-      ['chrome', 'Chrome', 50, null, '#d9dcdf'],
-      ['gold', 'Gold', 80, null, '#d8a63a'],
-      ['aged', 'Aged', 200, null, '#8d7a5c'],
-      ['x', 'A mix', 200],
-    ],
-    { ty: 'sw' },
   ],
   [
     'hard',
@@ -4864,16 +4984,19 @@ const G = [
       ['gotoh', 'Gotoh GTC101 fixed', 0],
       ['ever', 'EverTune', 500, 'Stays in tune, whatever you do to it'],
       ['fr', 'Floyd Rose style, Gotoh', 375, 'With Schaller Sure Claw'],
-      ['ghost', 'Floyd Rose, GraphTech Ghost', 375, 'With Schaller Sure Claw'],
       ['v510', 'Vintage tremolo, Gotoh 510', 375],
+      ['ghost', 'Floyd Rose, GraphTech Ghost', 375, 'With Schaller Sure Claw'],
       ['sch', 'Schaller Lockmeister', 375, 'With Schaller Sure Claw'],
+      ['schv', 'Schaller vintage tremolo', 375, 'With Schaller Sure Claw'],
       ['vega', 'VegaTrem', 500],
+      ['hs', 'Hipshot single saddle', 0],
+      ['rv', 'Riviera single saddle', 200, 'Made in Italy'],
     ],
     {
-      no: (s, o) =>
-        bass(s)
-          ? o !== 'hip' && 'The Bohr comes with its own multiscale bridge.'
-          : o === 'vega' && !six(s) && 'The VegaTrem is made for six strings.',
+      hid: headless,
+      only: (s, o) => bass(s) === B_ONLY.includes(o) && !(headless(s) && o === 'hs'),
+      pr: (s, o, p) => (headless(s) ? 0 : p),
+      no: (s, o) => o === 'vega' && !six(s) && 'The VegaTrem is made for six strings.',
     },
   ],
   [
@@ -4884,11 +5007,34 @@ const G = [
     0,
     [
       ['hip', 'Hipshot Grip-Lock open', 0],
-      ['gotoh', 'Gotoh MG-T locking', 0],
-      ['graph', 'GraphTech Ratio locking', 0],
+      ['gotoh', 'Gotoh MG-T locking', 40],
+      ['graph', 'GraphTech Ratio locking', 60],
       ['sch', 'Schaller M6 locking', 60],
-      ['x', 'Something else', 120],
+      ['hipb', 'Hipshot', 0],
+      ['rbt', 'Riviera blind tuners', 0, 'You tune at the bridge'],
     ],
+    { if: s => !headless(s), only: (s, o) => bass(s) === B_ONLY.includes(o) && (o !== 'rbt' || s.bridge === 'rv') },
+  ],
+  [
+    'hard',
+    'hw',
+    'Hardware colour',
+    2,
+    1,
+    [
+      ['black', 'Black', 0, null, '#17171a'],
+      ['chrome', 'Chrome', 50, null, '#d9dcdf'],
+      ['gold', 'Gold', 80, null, '#d8a63a'],
+      ['cosmo', 'Cosmo black or ruthenium', 50, 'Cosmo black on Gotoh, ruthenium on Schaller', '#55565c'],
+      ['aged', 'Battleworn', 150, 'Worn by hand', '#8d7a5c'],
+      ['x', 'A mix', 150],
+    ],
+    {
+      ty: 'sw',
+      only: (s, o) => gtr(s) || ['black', 'chrome', 'gold'].includes(o),
+      no: (s, o) =>
+        o === 'cosmo' && (s.bridge === 'hip' || s.tuners === 'hip') && 'Hipshot doesn’t make this colour. Pick a Gotoh or Schaller bridge and tuners first.',
+    },
   ],
   [
     'hard',
@@ -4900,8 +5046,8 @@ const G = [
       ['oring', 'Hipshot O-Ring', 0],
       ['dome', 'Gotoh Dome', 0],
       ['strat', 'Strat style', 0],
-      ['own', 'Painted or engraved', 50],
     ],
+    { only: (s, o) => gtr(s) || o !== 'strat' },
   ],
   [
     'hard',
@@ -4910,10 +5056,13 @@ const G = [
     3,
     1,
     [
-      ['m', 'Like the hardware', 0],
+      ['black', 'Black', 0, null, '#17171a'],
+      ['chrome', 'Chrome', 0, null, '#d9dcdf'],
+      ['gold', 'Gold', 0, null, '#d8a63a'],
+      ['cosmo', 'Cosmo black', 0, null, '#55565c'],
       ['own', 'Any colour', 0, null, 'any'],
     ],
-    { ty: 'sw' },
+    { ty: 'sw', only: (s, o) => (s.knobs === 'strat') === (o === 'own') && (o !== 'cosmo' || (gtr(s) && s.knobs === 'dome')) },
   ],
   ['hard', 'kc', 'Colour of the knobs', 3, 1, null, { ty: 'color', if: s => s.kcol === 'own' }],
   [
@@ -4924,10 +5073,46 @@ const G = [
     0,
     [
       ['dd', 'Dunlop Dual Design', 0],
-      ['sch', 'Schaller', 0],
+      ['sch', 'Schaller', 25],
       ['df', 'Dunlop Flush Mount', 50],
       ['dm', 'DiMarzio ClipLock', 50],
     ],
+  ],
+  [
+    'pick',
+    'bpick',
+    'Pickups',
+    2,
+    0,
+    [
+      ['emg', 'EMG dual humbuckers', 0, 'Our standard set'],
+      ['x', 'Something else', 100, null, null, 'from'],
+    ],
+    { if: bass },
+  ],
+  [
+    'pick',
+    'bcol',
+    'Pickup look',
+    2,
+    0,
+    [
+      ['b', 'Black', 0],
+      ['x', 'Something else', 100],
+    ],
+    { if: bass },
+  ],
+  [
+    'pick',
+    'bpre',
+    'Preamp',
+    2,
+    0,
+    [
+      ['bqc', 'EMG BQC', 0, 'Four knobs: volume, balance, bass and treble, mids'],
+      ['x', 'Something else', 100, null, null, 'from'],
+    ],
+    { if: bass },
   ],
   [
     'pick',
@@ -4943,7 +5128,9 @@ const G = [
       ['hsh', 'HSH', 100],
       ['sss', 'SSS', 50],
       ['ss', 'SS', 0],
+      ['x', 'Something else', 200],
     ],
+    { if: gtr },
   ],
   [
     'pick',
@@ -4956,11 +5143,12 @@ const G = [
       ['sdo', 'Another Seymour Duncan', 75],
       ['dm', 'DiMarzio', 75],
       ['fi', 'Fishman Fluence', 150],
+      ['fia', 'Fishman, artist series', 250],
       ['emg', 'EMG', 150],
-      ['bk', 'Bare Knuckle', 300],
-      ['lu', 'Lundgren', 300],
-      ['x', 'Someone else', 400],
+      ['lu', 'Lundgren', 350],
+      ['bk', 'Bare Knuckle', 400],
     ],
+    { if: gtr },
   ],
   [
     'pick',
@@ -4978,11 +5166,12 @@ const G = [
     ],
     {
       ty: 'sw',
+      if: gtr,
       no: (s, o) => ['mix', 'z'].includes(o) && ['sss', 'ss'].includes(s.conf) && 'Two colours need a humbucker. Single coils come in one.',
     },
   ],
-  ['pick', 'pc', 'Coil colour', 2, 1, null, { ty: 'color', pal: 1, if: s => s.pcol === 'own' || s.pcol === 'mix' }],
-  ['pick', 'pc2', 'Second coil', 2, 1, null, { ty: 'color', pal: 1, if: s => s.pcol === 'mix' }],
+  ['pick', 'pc', 'Coil colour', 2, 1, null, { ty: 'color', pal: 1, if: s => gtr(s) && (s.pcol === 'own' || s.pcol === 'mix') }],
+  ['pick', 'pc2', 'Second coil', 2, 1, null, { ty: 'color', pal: 1, if: s => gtr(s) && s.pcol === 'mix' }],
   [
     'pick',
     'cfin',
@@ -5005,7 +5194,7 @@ const G = [
     ],
     {
       ty: 'sw',
-      if: s => ['cov', 'logo'].includes(s.pcol),
+      if: s => gtr(s) && ['cov', 'logo'].includes(s.pcol),
       no: (s, o) =>
         ['bw', 'bc', 'ca', 'ty'].includes(o) && s.brand !== 'bk' && 'That finish is made by Bare Knuckle. Pick them as the maker first.',
     },
@@ -5022,7 +5211,7 @@ const G = [
       ['go', 'Gold', 0, null, '#d8a63a'],
       ['x', 'Something else', 0],
     ],
-    { ty: 'sw', if: s => !['emg', 'fi'].includes(s.brand) },
+    { ty: 'sw', if: s => gtr(s) && !['emg', 'fi', 'fia'].includes(s.brand) },
   ],
   [
     'pick',
@@ -5036,6 +5225,7 @@ const G = [
       ['vp', 'One volume, where the tone would be', 0],
       ['x', 'Something else', 100],
     ],
+    { if: gtr },
   ],
   [
     'pick',
@@ -5060,8 +5250,8 @@ const G = [
       ['tog', 'Toggle', 50],
       ['hyp', 'Seymour Duncan HyperSwitch', 300, 'Rewire your pickups from your phone'],
       ['no', 'None', 0],
-      ['x', 'Something else', 100],
     ],
+    { if: gtr, no: (s, o) => o === 'no' && s.conf !== 'h' && 'Only a guitar with one humbucker can go without a switch.' },
   ],
   [
     'pick',
@@ -5074,8 +5264,9 @@ const G = [
       ['kill', 'Killswitch button', 100],
       ['pz', 'Piezo', 1000],
       ['sus', 'Sustainiac', 650],
+      ['cw', 'Custom wiring', 150],
     ],
-    { ty: 'multi' },
+    { ty: 'multi', if: gtr },
   ],
   [
     'extra',
@@ -5084,23 +5275,20 @@ const G = [
     2,
     0,
     [
-      ['l', 'Light', 0, 'Schrödinger 6 below 3 kg / 6.6 lb'],
-      ['h', 'Heavy', 100, 'Schrödinger 6 around 3.7 kg / 8 lb, near indestructible'],
+      ['l', 'Light', 0, s => (bass(s) ? 'Ruffaine, a polyurethane-based filler' : 'Schrödinger 6 below 3 kg / 6.6 lb')],
+      ['h', 'Heavy', 0, s => (bass(s) ? 'Ruffaine, an epoxy-based filler' : 'Schrödinger 6 around 3.7 kg / 8 lb, near indestructible')],
     ],
   ],
   [
     'extra',
-    'mods',
-    'Body and neck work',
+    'corec',
+    'Colour of the core',
     3,
     0,
     [
-      ['sc', 'Scalloped, all frets', 350],
-      ['s4', 'Scalloped, last four', 150],
-      ['mg', 'Monkey grip', 250],
-      ['relic', 'Relic', 750],
+      ['no', 'As it comes', 0],
+      ['yes', 'Your own colour', 100, 'It can even glow'],
     ],
-    { ty: 'multi' },
   ],
   [
     'extra',
@@ -5131,27 +5319,31 @@ const G = [
     2,
     0,
     [
-      ['s', 'Soft case', 0],
-      ['h', 'Hiscox hard case', 300],
+      ['s', 'RUF soft case', 0],
+      ['h', 'RUF hard case', 300],
     ],
-    { no: (s, o) => o === 'h' && !['schrodinger', 'hawking'].includes(s.model) && 'The hard case fits the Schrödinger and the Hawking.' },
+    {
+      no: (s, o) => o === 'h' && ['vinci', 'euler'].includes(s.model) && 'The hard case fits the Schrödinger, Hawking, Thales, Huber and Bohr.',
+    },
   ],
   [
     'extra',
     'time',
     'When do you need it?',
-    3,
+    2,
     0,
     [
-      ['std', 'Our normal time', 0, '6 to 9 months, 9 to 12 with the wild options'],
-      ['q', '5 to 6 months', 750],
-      ['r', '3 months', 1200],
+      ['std', 'Under 12 months', 0],
+      ['q', 'Under 6 months', 750],
+      ['r', 'Under 3 months', 1200],
     ],
   ],
 ].map(([st, id, t, l, live, o, x]) => ({ st, id, t, l, live, o, ...(x || {}) }));
 const BY = Object.fromEntries(G.map(g => [g.id, g])),
-  BASE = 2799;
-/* the short view: what stays when the long list is folded away (RUF spec, 26 Dec 2026) */
+  BASE = 2799,
+  BASEB = 2999,
+  base0 = s => (bass(s) ? BASEB : BASE);
+/* what the Doctor view shows. 0 = every option, a list = only these. RAFAŁ 26-30 Dec 2026 */
 const DOC = {
   model: 0,
   strings: 0,
@@ -5160,12 +5352,14 @@ const DOC = {
   color: 0,
   fx: ['solid', 'spl', 'spl2'],
   color2: 0,
+  color3: 0,
+  color4: 0,
   sheen: 0,
   nsat: 0,
   head: 0,
   board: ['black', 'maple'],
   inlay: ['no', 'hex', 'ring', 'block'],
-  ipos: ['c', 'u', 'd', 'o', '12'],
+  ipos: 0,
   icol: ['w', 'b', 'm'],
   hw: ['black', 'chrome', 'gold'],
   bridge: ['hip', 'ever', 'v510', 'fr'],
@@ -5179,28 +5373,19 @@ const DOC = {
   strg: 0,
   tune: 0,
   case: 0,
+  time: 0,
 };
-/* folded groups that have a plain default never count as a wild option */
-const PLAIN = {
-  scr: ['b', 'ni', 'go'],
-  kcol: ['m'],
-  cfin: 1,
-  tuners: 1,
-  knobs: ['dome', 'oring', 'strat'],
-  lock: 1,
-  time: 1,
-  bsize: 1,
-  bcolor: 1,
-  cloth: 1,
-  wood: 1,
-  dots: 1,
-  nlook: ['carbon', 'match'],
-};
+/* the bass in the Doctor view: colour and basic finish, the rest is set */
+const DOCB = { model: 0, hand: 0, top: ['paint', 'carbon'], color: 0, fx: ['solid'], sheen: 0, case: 0, time: 0 };
+const doc = s => (bass(s) ? DOCB : DOC);
+/* follow another choice, so they never make a Doctor into a Professor by themselves */
+const PLAIN = { bcolor: 1, bcolor2: 1, cloth: 1, wood: 1, layer: 1, kcol: 1, kc: 1, cfin: 1, scr: 1 };
 const DEF = {
   model: 'schrodinger',
   strings: '6',
   scale: 'std',
   hand: 'r',
+  hl: 'h',
   top: 'paint',
   carbon: 'twill',
   tint: 'no',
@@ -5209,23 +5394,29 @@ const DEF = {
   color: '#f2d210',
   fx: 'solid',
   color2: '#0c0c0d',
+  color3: '#f42a8b',
+  color4: '',
   burst: 'no',
   bcolor: '#6a2bb8',
+  bcolor2: '#0c0c0d',
   bsize: 's',
   sheen: 'satin',
   nsat: 'same',
   tune: 'e',
   head: 'carbon',
+  hback: 'carbon',
   nlook: 'carbon',
-  board: 'black',
+  ncarb: 'twill',
   multi: 'no',
+  board: 'black',
+  layer: 'columbia',
   bind: 'no',
   inlay: 'hex',
   ipos: 'c',
   icol: 'w',
   dots: 'g',
   frets: 'ss',
-  kcol: 'm',
+  kcol: 'black',
   kc: '#f1f1ee',
   pc2: '#f1f1ee',
   cfin: 'b',
@@ -5237,6 +5428,9 @@ const DEF = {
   tuners: 'hip',
   knobs: 'oring',
   lock: 'dd',
+  bpick: 'emg',
+  bcol: 'b',
+  bpre: 'bqc',
   conf: 'hh',
   brand: 'sd',
   pcol: 'b',
@@ -5245,20 +5439,15 @@ const DEF = {
   sw: 'b3',
   add: [],
   core: 'l',
+  corec: 'no',
   mods: [],
   strg: '10',
   case: 's',
   time: 'std',
-  imap: '000000000000000000000000',
 };
-const PRE = [
-  ['Ruf Yellow', {}],
-  ['Bare Twill', { top: 'carbon', burst: 'black', bsize: 's', ipos: 'o' }],
-  ['Gold Rain', { color: '#0c0c0d', fx: 'spl', color2: '#d8a63a', hw: 'gold', sheen: 'gloss' }],
-  ['Pink Zebra', { color: '#f42a8b', pcol: 'z', board: 'maple', icol: 'b' }],
-  ['Mint', { color: '#12cfc0', hw: 'chrome', board: 'maple', icol: 'b', head: 'match' }],
-  ['Bad Weather', { top: 'carbon', carbon: 'forged', tint: 'yes', color: '#1f5fd0', burst: 'black', hw: 'cosmo', inlay: 'block' }],
-];
+const DEFB = { ...DEF, model: 'bohr', strings: '5', scale: 'bass', icol: 'm', bridge: 'hs', tuners: 'hipb' };
+const def = s => (bass(s) ? DEFB : DEF),
+  fresh = p => ({ ...def(p || DEF), tx: {}, add: [], mods: [], ...(p || {}) });
 const ST = [
   ['start', 'Start'],
   ['shape', 'Shape'],
@@ -5282,16 +5471,11 @@ const FOC = {
 };
 const LV = ['', 'Master', 'Doctor', 'Professor'];
 /* is this option outside the short list? */
-const wild = (id, v) => {
-  if (id in DOC) return DOC[id] !== 0 && !DOC[id].includes(v);
-  const p = PLAIN[id];
-  return p === 1
-    ? false
-    : p
-      ? !p.includes(v)
-      : !(v === DEF[id] || (id === 'burst' && ['no', 'black'].includes(v)) || id === 'add' || id === 'mods') ||
-        id === 'add' ||
-        id === 'mods';
+const wild = (s, id, v) => {
+  const d = doc(s)[id];
+  if (d === 0 || PLAIN[id]) return false;
+  if (d) return !d.includes(v) && v !== def(s)[id];
+  return id === 'add' || id === 'mods' || (v !== def(s)[id] && !(id === 'burst' && v === 'black') && !(BY[id].hid && BY[id].hid(s)));
 };
 const eur = v =>
     ((window.RUFRG || {}).r === 'us' ? '$' : '€') +
@@ -5307,8 +5491,8 @@ const eur = v =>
 
 const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
 const FS = `precision highp float;varying vec2 v;uniform vec4 R;uniform float fl;uniform vec4 LB;uniform mat3 H;
-uniform sampler2D sg,df,cb,ms,bw,fr,hm,mk,pt,bd,cf,oP,oH,oK,oW;uniform mat3 Hi;uniform vec4 rP,rH,rK,rW,hh,sc,cvm;uniform vec3 cks,ccv,cps,cbi;
-uniform vec3 c1,c2,cbr,cin,chw,cfr,ca,cc,cbo;uniform vec4 fx;uniform vec4 bu;uniform vec4 mode;uniform vec4 sel;uniform float glow,logo,spec;
+uniform sampler2D sg,df,cb,ms,bw,fr,hm,mk,pt,bd,cf,cn,oP,oH,oK,oW;uniform mat3 Hi;uniform vec4 rP,rH,rK,rW,hh,sc,cvm;uniform vec3 cks,ccv,cps,cbi;
+uniform vec3 c1,c2,cbr,cin,chw,cfr,ca,cc,cbo,cbe;uniform vec4 fx;uniform vec4 bu;uniform vec4 mode;uniform vec4 sel;uniform float glow,logo,spec;
 vec3 L(vec3 c){return pow(c,vec3(2.2));}
 float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 uniform float mp[24];
@@ -5316,7 +5500,7 @@ float hx(vec2 d){d=abs(d);return max(d.x,d.y*.866+d.x*.5);}
 float inl(vec2 p,float kind){float x=p.x;if(x<149.||x>654.)return 0.;float m=ceil(-12.*log2(1.-(655.-x)/670.)),v=0.;for(int i=0;i<24;i++)if(abs(float(i)+1.-m)<.5)v=mp[i];if(v<.5)return 0.;
 float a=655.-670.*(1.-exp2(-(m-1.)/12.)),b=655.-670.*(1.-exp2(-m/12.)),s=a-b,cx=(a+b)*.5,hw=27.84-6.49*(cx-160.)/495.;
 if(kind<2.5){float R0=kind>1.5?4.:3.1;vec2 d=vec2(x-cx,p.y);float o=hw-6.7,r=1e3;
-if(v<1.5)r=hx(d);else{if(v<2.5||v>3.5)r=hx(d-vec2(0.,o*1.));if(v>2.5)r=min(r,hx(d+vec2(0.,o*1.)));}
+if(v<1.5)r=hx(d);else if(v>4.5){float g=v<5.5?-1.:1.;r=min(hx(d+vec2(0.,g*o)),hx(d+vec2(0.,g*(o-R0*2.5))));}else{if(v<2.5||v>3.5)r=hx(d-vec2(0.,o*1.));if(v>2.5)r=min(r,hx(d+vec2(0.,o*1.)));}
 float e=1.-smoothstep(-.16,.16,r-R0);if(kind>1.5)e*=smoothstep(-.16,.16,r-R0+1.);return e;}
 float LL=s*.28,hb=hw*.86,dx=(x-cx)/LL,y=abs(p.y),e=1.-smoothstep(-.2,.2,max(abs(x-cx)-LL,y-hb)),w1=min(LL*2.3,hb*.42),w;if(m>11.5&&m<12.5)w=mix(w1*.95,w1*.5,abs(dx));else w=mix(w1*.5,w1,.5+.5*(m>13.?dx:-dx));
 return e*smoothstep(.6,1.05,abs(y-w));}
@@ -5341,17 +5525,17 @@ if(fx.x>1.5&&fx.x<2.5)c=mix(c1*.92,vec3(1.),.16*sh*sh)+.05*sh;
 if(fx.x>2.5&&fx.x<3.5){vec2 g=p*3.2;vec2 i=floor(g);float r=h2(i);float k=smoothstep(.42,.0,length(fract(g)-.5));c=c1*(.62+.75*r)+k*step(.86,r)*(c1*.6+.45);}
 if(fx.x>3.5&&fx.x<4.5)c=mix(c1,c2,smoothstep(.25,.8,.5+.42*sin(p.x*.012+p.y*.016+sh*2.4)));
 vec3 B=S+D*mix(c,vec3(logo),lg*float(head));
-vec3 CB=C;if(mode.y>.5)CB=C*c1*3.4+S*.7;CB+=D*.8*lg*float(head);
+if(head||nk)C=L(texture2D(cn,u).rgb);vec3 CB=C;if(mode.y>.5)CB=C*c1*3.4+S*.7;CB+=D*.8*lg*float(head);
 vec3 o;
 if(head||nk){o=(head?sel.x:sel.y)>.5?CB:B;}
 else{o=mode.x>.5?CB:B;
  if(mode.z>.5)o=S+D*L(P.rgb);else if(fx.y>.5)o=mix(o,fx.y>1.5?C:S+D*L(P.rgb),P.a);
- if(bu.x>.5){float e=1.-smoothstep(bu.y*.25,bu.y,d);o=mix(o,bu.x>1.5?F:S+D*cbo,e);}}
+ if(bu.x>.5){float e=1.-smoothstep(bu.y*.25,bu.y,d);o=mix(o,bu.x>1.5?F:S+D*(bu.z>.5?mix(cbo,cbe,1.-smoothstep(bu.y*.2,bu.y*.6,d)):cbo),e);}}
 o*=step(.004,D.g+S.g+C.g);
-if(cbi.x>=0.&&!head&&!nk){float w=smoothstep(4.9,3.7,d)*(abs(H[1][2])>.5?smoothstep(.3,1.,d):1.);vec3 bc=cbi;if(sc.w>.5)bc=sc.w<1.5?.6*cbi+.4*vec3(.5+.5*sin(p.x*.5+p.y*.9),.5+.5*sin(p.x*.8-p.y*.6+2.),.5+.5*sin(p.y*.9+4.)):sc.w<2.5?cbi*(.82+.18*sin(p.x*.35+3.*sin(p.y*.22))):mix(vec3(.02,.006,.002),cbi,smoothstep(-.35,.7,sin(p.x*.33+2.*sin(p.y*.27))*cos(p.y*.31+1.7*sin(p.x*.19))));o=mix(o,S+D*bc,w);}
 vec2 pb=pf;if(abs(H[1][2])>.5)pb=vec2((pf.x-4.65)/1.01117,(pf.y-6.4)/1.01);float im=nk&&sel.z>.5?inl(pb,sel.z):0.;
+vec3 bc=cbi;float bm=0.;if(cbi.x>=0.&&nk&&pb.x>149.&&pb.x<655.){float hw=27.84-6.49*(pb.x-160.)/495.;bm=smoothstep(hw-2.2,hw-1.7,abs(pb.y));if(sc.w>.5)bc=sc.w<1.5?.6*cbi+.4*vec3(.5+.5*sin(p.x*.5+p.y*.9),.5+.5*sin(p.x*.8-p.y*.6+2.),.5+.5*sin(p.y*.9+4.)):sc.w<2.5?cbi*(.82+.18*sin(p.x*.35+3.*sin(p.y*.22))):mix(vec3(.02,.006,.002),cbi,smoothstep(-.35,.7,sin(p.x*.33+2.*sin(p.y*.27))*cos(p.y*.31+1.7*sin(p.x*.19))));}
 vec3 ib=cin;if(glow>1.5)ib=.55*cin+.35*vec3(.5+.5*sin(p.x*.9+p.y*1.7),.5+.5*sin(p.x*1.3-p.y+2.),.5+.5*sin(p.y*2.+4.))*cin;
-o+=L(texture2D(bw,uf).rgb)*mix(cbr,ib,im)+(glow>.5&&glow<1.5?im*cin*.12:vec3(0.));
+o+=L(texture2D(bw,uf).rgb)*mix(mix(cbr,ib,im),bc,bm)+(glow>.5&&glow<1.5?im*cin*.12:vec3(0.));
 o+=L(m.rgb)+L(texture2D(fr,uf).rgb)*cfr+L(texture2D(hm,u).rgb)*chw;
 if(hh.x>.5&&nk&&p.x>655.3&&p.x<670.&&abs(p.y)<21.5){float k=mod(p.y+21.,14.)-7.,e=1.-smoothstep(5.9,6.3,abs(k)),r=length(vec2(p.x-663.,k));o=mix(o,(vec3(.05)+.32*smoothstep(664.,669.,p.x))*mix(vec3(.12),chw,hh.y)*(1.-.75*smoothstep(3.,2.6,r)*smoothstep(1.4,1.9,r)),e);}
 float ov=0.;vec2 z=rc(u,rP);
@@ -5390,6 +5574,7 @@ Object.assign(FIN, {
 window.RufBuilder = {
   G,
   BASE,
+  BASEB,
   DEF,
   FIN,
   mount(el, opt) {
@@ -5397,7 +5582,7 @@ window.RufBuilder = {
       img = opt.img || (n => '' + n),
       log = opt.log || (() => {}),
       M = opt.models || {};
-    let S = { ...DEF, add: [], mods: [], ...(opt.state || {}) },
+    let S = fresh(opt.state),
       level = opt.level === 3 ? 3 : 2,
       step = 'start',
       budget = 0,
@@ -5406,11 +5591,15 @@ window.RufBuilder = {
       user = null,
       shelf = [],
       name = '',
+      wish = '',
       note = '';
     const $ = q => el.querySelector(q),
       $$ = q => [...el.querySelectorAll(q)];
     const on = g => !g.if || g.if(S),
-      bad = (g, o) => (g.no && g.no(S, o)) || '';
+      bad = (g, o) => (g.only && !g.only(S, o) ? '-' : (g.no && g.no(S, o)) || ''),
+      ttl = g => (typeof g.t === 'function' ? g.t(S) : g.t),
+      nm = g => NMS[g.id] || ttl(g),
+      dsc = o => (typeof o[3] === 'function' ? o[3](S) : o[3]);
     const pr = (g, o) => {
       const x = g.o && g.o.find(a => a[0] === o);
       return x ? (g.pr ? g.pr(S, o, x[2]) : x[2]) : 0;
@@ -5426,12 +5615,15 @@ window.RufBuilder = {
       }
       return r;
     };
-    const prof = () => lines().some(([g, x]) => wild(g.id, x[0]));
-    const wait = () => (S.time === 'q' ? '5 to 6 months' : S.time === 'r' ? '3 months' : prof() ? '9 to 12 months' : '6 to 9 months');
-    const total = () => BASE + lines().reduce((a, l) => a + l[2], 0);
+    const prof = () => lines().some(([g, x]) => wild(S, g.id, x[0]));
+    const wait = () => ({ std: 'under 12 months', q: 'under 6 months', r: 'under 3 months' })[S.time];
+    const total = () => base0(S) + lines().reduce((a, l) => a + l[2], 0);
+    /* some parts are priced by hand: then the total is "from" and the build goes to us instead of the checkout */
+    const open_ = () => lines().some(([, x]) => x[5] === 'from'),
+      sum = () => (open_() ? 'from ' : '') + eur(total());
     /* keep the build valid after every change, and say what moved */
     const fix = () => {
-      BY.tune.o[0][1] = bass(S) ? 'Standard' : S.strings === '7' ? 'B standard' : 'E standard';
+      BY.tune.o[0][1] = bass(S) ? 'B standard' : S.strings === '7' ? 'B standard' : 'E standard';
       BY.strg.o[0][1] = bass(S) ? 'Standard set' : S.strings === '7' ? '10-46 and a 60' : '10-46';
       const c = [];
       for (let k = 0; k < 3; k++)
@@ -5439,10 +5631,10 @@ window.RufBuilder = {
           if (!g.o || g.ty === 'multi' || !on(g)) continue;
           const w = bad(g, S[g.id]);
           if (w) {
-            const n = g.o.find(o => !bad(g, o[0]));
-            if (n && n[0] !== S[g.id]) {
-              S[g.id] = n[0];
-              c.push(w);
+            const n = [def(S)[g.id], ...g.o.map(o => o[0])].find(o => !bad(g, o));
+            if (n && n !== S[g.id]) {
+              S[g.id] = n;
+              if (w !== '-') c.push(w);
             }
           }
         }
@@ -5521,7 +5713,7 @@ window.RufBuilder = {
           : S.top === 'wood'
             ? 'w' + S.wood
             : S.top === 'paint' && ['spl', 'spl2', 'crack', 'camo'].includes(S.fx)
-              ? S.fx + S.color + S.color2
+              ? S.fx + S.color + S.color2 + S.color3 + S.color4
               : '';
       if (k === pat.k) return;
       pat.k = k;
@@ -5680,7 +5872,7 @@ window.RufBuilder = {
           x.stroke();
         });
       } else {
-        const q = S.fx === 'spl' ? [S.color2] : [S.color2, '#f2d210', '#f42a8b', '#12cfc0', '#ffffff'];
+        const q = S.fx === 'spl' ? [S.color2] : [S.color2, S.color3, S.color4].filter(Boolean);
         const dot = (a, b, s) => {
           x.beginPath();
           x.ellipse(a, b, s, s * (0.75 + r() * 0.4), r() * 3, 0, 7);
@@ -5746,17 +5938,17 @@ window.RufBuilder = {
     const draw = () => {
       if (!raf) raf = requestAnimationFrame(paintGL);
     };
-    const BRG = { hip: 'hip', gotoh: 'gotoh', ever: 'ever', fr: 'fr', ghost: 'fr', sch: 'fr', v510: 'v510', vega: 'v510' };
+    const BRG = { hip: 'hip', gotoh: 'gotoh', ever: 'ever', fr: 'fr', ghost: 'fr', sch: 'fr', v510: 'v510', schv: 'v510', vega: 'v510' };
     const parts = V => {
-      const c = S.conf,
+      const c = S.conf === 'x' ? 'hh' : S.conf,
         sgl = c === 'sss' || c === 'ss',
-        k = sgl ? 'o' : ['cov', 'logo'].includes(S.pcol) ? 'c' : ['emg', 'fi'].includes(S.brand) ? 's' : 'o';
+        k = sgl ? 'o' : ['cov', 'logo'].includes(S.pcol) ? 'c' : ['emg', 'fi', 'fia'].includes(S.brand) ? 's' : 'o';
       const r = {
         oP: V + 'p-' + c + k,
         oH: V + 'h-' + BRG[S.bridge],
-        oK: V + 'k-' + (S.knobs === 'own' ? 'oring' : S.knobs) + '-' + (S.ctl === 'x' ? 'vt' : S.ctl),
+        oK: V + 'k-' + S.knobs + '-' + (S.ctl === 'x' ? 'vt' : S.ctl),
       };
-      if (!['no', 'x'].includes(S.sw)) r.oW = V + 'w-' + (S.sw === 'tog' ? 'tog' : 'bl');
+      if (S.sw !== 'no') r.oW = V + 'w-' + (S.sw === 'tog' ? 'tog' : 'bl');
       return r;
     };
     const inv = h => {
@@ -5791,11 +5983,13 @@ window.RufBuilder = {
       });
       pattern();
       const V = view + '-',
+        weave = S.top === 'carbon' || S.top === 'own',
         carb = S.top === 'carbon' ? S.carbon : 'twill';
       const L = {
         sg: V + (S.sheen === 'satin' ? 'ss' : 'sg'),
         df: V + 'df',
         cb: V + carb,
+        cn: V + S.ncarb,
         ms: V + 'ms',
         bw: V + 'bw',
         fr: V + 'fr',
@@ -5804,12 +5998,12 @@ window.RufBuilder = {
         bd: 'bd',
         ...parts(V),
       };
-      if (S.burst === 'forged') L.cf = V + 'forged';
+      if (S.burst === 'forged' && S.top !== 'own') L.cf = V + 'forged';
       gl.viewport(0, 0, cv.width, cv.height);
       gl.useProgram(pg);
       let i = 0,
         all = true;
-      for (const k of ['sg', 'df', 'cb', 'ms', 'bw', 'fr', 'hm', 'mk', 'pt', 'bd', 'cf', 'oP', 'oH', 'oK', 'oW']) {
+      for (const k of ['sg', 'df', 'cb', 'ms', 'bw', 'fr', 'hm', 'mk', 'pt', 'bd', 'cf', 'cn', 'oP', 'oH', 'oK', 'oW']) {
         const t = k === 'pt' ? (pat.ok && pat.k ? pat : blank) : L[k] ? tex(L[k]) : blank;
         if (!t.ok) all = false;
         gl.activeTexture(gl.TEXTURE0 + i);
@@ -5828,7 +6022,7 @@ window.RufBuilder = {
           aged: [0.42, 0.33, 0.2],
           x: [0.95, 0.62, 0.2],
         }[S.hw],
-        ic = BY.icol.o.find(o => o[0] === S.icol)[4],
+        ic = S.icol === 'x' ? '#e8ecdf' : BY.icol.o.find(o => o[0] === S.icol)[4],
         cin = ic === 'body' ? c1 : lin(ic),
         dk = [0.011, 0.011, 0.012],
         pc = S.pcol === 'own' || S.pcol === 'mix' ? lin(S.pc) : dk;
@@ -5843,7 +6037,7 @@ window.RufBuilder = {
       f3('cbr', lin(BOARD.find(b => b[0] === S.board)[3]));
       f3('cin', cin);
       f3('chw', hw);
-      f3('cfr', S.frets === 'evo' ? [1, 0.72, 0.3] : [1, 1, 1]);
+      f3('cfr', [1, 1, 1]);
       const sgl = S.conf === 'sss' || S.conf === 'ss',
         cov = ['cov', 'logo'].includes(S.pcol) && !sgl;
       f3('ca', cov ? dk : S.pcol === 'z' ? lin('#e9dcb4') : S.pcol === 'mix' ? lin(S.pc) : pc);
@@ -5865,7 +6059,7 @@ window.RufBuilder = {
       f3('ccv', CF[S.cfin]);
       f4('cvm', S.cfin === 'b' ? 0 : 1, { bw: 1, bc: 2, ca: 3, ty: 4 }[S.cfin] || 0, 0, 0);
       f3('cps', { b: [0.09, 0.09, 0.1], ni: [1, 0.97, 0.9], go: [1, 0.66, 0.2], x: [0.5, 0.5, 0.5] }[S.scr]);
-      f3('cks', S.kcol === 'own' ? lin(S.kc) : [-1, 0, 0]);
+      f3('cks', S.kcol === 'own' ? lin(S.kc) : S.kcol === S.hw ? [-1, 0, 0] : lin(BY.kcol.o.find(o => o[0] === S.kcol)[4]));
       const BN = { no: null, w: '#eceae2', b: '#08080a', ab: '#4fa79a', p: '#efe8f0', t: '#8a3c0e', x: '#8e9296' }[S.bind];
       f3('cbi', BN ? lin(BN) : [-1, 0, 0]);
       f4(
@@ -5887,7 +6081,8 @@ window.RufBuilder = {
         ])
           f4('r' + k, ...(g[z] && m.ov ? m.ov[k] : [-2, -2, -1, -1]));
       }
-      f3('cbo', S.burst === 'col' ? lin(S.bcolor) : [0.008, 0.008, 0.009]);
+      f3('cbo', ['col', 'dual'].includes(S.burst) ? lin(S.bcolor) : [0.008, 0.008, 0.009]);
+      f3('cbe', lin(S.bcolor2));
       f4(
         'fx',
         { pearl: 2, sparkle: 3, cham: 4 }[paint(S) ? S.fx : ''] || 0,
@@ -5895,17 +6090,18 @@ window.RufBuilder = {
         0,
         0,
       );
-      f4('bu', S.burst === 'no' ? 0 : S.burst === 'forged' ? 2 : 1, { s: 11, m: 38, l: 72 }[S.bsize], 0, 0);
+      /* burst width in millimetres from the edge of the body */
+      f4('bu', S.top === 'own' || S.burst === 'no' ? 0 : S.burst === 'forged' ? 2 : 1, { s: 5, m: 20, l: 31 }[S.bsize], S.burst === 'dual' ? 1 : 0, 0);
       f4(
         'mode',
-        S.top === 'carbon' ? 1 : 0,
+        weave ? 1 : 0,
         S.top === 'carbon' && S.tint === 'yes' ? 1 : 0,
         (S.top === 'cloth' || S.top === 'wood') && pat.ok ? 1 : 0,
         0,
       );
       f4(
         'sel',
-        S.head === 'carbon' || S.top === 'carbon' || S.top === 'cloth' || S.top === 'wood' ? 1 : 0,
+        S.head === 'carbon' || !paint(S) ? 1 : 0,
         S.nlook === 'carbon' || S.top !== 'paint' ? 1 : 0,
         { hex: 1, ring: 2, block: 3 }[S.inlay] || 0,
         0,
@@ -5919,13 +6115,21 @@ window.RufBuilder = {
     };
     const live = () => isS(S);
     const TXQ = {
-      nlook: { custom: ['What should the neck look like?', ''] },
-      bind: { x: ['What binding?', ''] },
+      top: { own: ['What do you have in mind?', ''] },
+      fx: { gfx: ['What should we paint?', ''] },
+      mods: { relic: ['How worn should it look?', 'Light, just the edges'] },
+      bind: { x: ['Which layers?', 'Black, white, black'] },
+      frets: { x: ['Which frets?', ''] },
+      icol: { x: ['Which material?', ''] },
+      corec: { yes: ['Which colour?', 'Pink that glows'] },
+      bpick: { x: ['Which pickups?', ''] },
+      bcol: { x: ['What should they look like?', 'White'] },
+      bpre: { x: ['Which preamp and controls?', ''] },
+      conf: { x: ['What layout?', ''] },
+      add: { cw: ['What wiring?', ''] },
       inlay: { own: ['What should be on it?', 'A raven at the 12th fret, my initials at the 24th'] },
       cloth: {},
       hw: { x: ['Which part in which colour?', 'Black bridge, gold tuners'] },
-      tuners: { x: ['Which tuners?', ''] },
-      knobs: { own: ['What should be on them?', ''] },
       brand: {
         sdo: ['Which model?', 'JB and Jazz'],
         dm: ['Which model?', ''],
@@ -5933,14 +6137,13 @@ window.RufBuilder = {
         emg: ['Which model?', '81 and 85'],
         bk: ['Which model?', 'Aftermath'],
         lu: ['Which model?', 'M6'],
-        x: ['Maker and model', ''],
+        fia: ['Whose set?', ''],
       },
       cfin: { x: ['What finish?', ''] },
       pcol: { logo: ['What should we engrave?', ''] },
       scr: { x: ['What screws?', 'Pink'] },
       ctl: { x: ['What controls do you need?', ''] },
       epos: { x: ['Where should they go?', 'Volume closer to the bridge'] },
-      sw: { x: ['What switch, and where?', ''] },
       strg: { x: ['Your gauges', '11-54'] },
       tune: { x: ['Your tuning', 'Drop C'] },
     };
@@ -5962,15 +6165,18 @@ window.RufBuilder = {
       ['Lime', '#8fd400'],
       ['Grey', '#8e9296'],
     ];
-    /* where the inlays sit, fret 1 to 24: 0 empty, 1 centre, 2 bass side, 3 treble side, 4 both */
-    const ISTD = (pos, blk) => {
-      const a = Array(24).fill(0);
-      for (const n of blk ? [1, 3, 5, 7, 9, 12, 15, 17, 19, 21, 24] : [3, 5, 7, 9, 12, 15, 17, 19, 21, 24])
-        a[n - 1] = blk ? 1 : n % 12 === 0 ? 4 : pos === 'u' ? 2 : pos === 'd' ? 3 : pos === 'o' ? (n < 13 ? 2 : 3) : 1;
-      return pos === '12' ? a.map((v, i) => (i === 11 ? 1 : 0)) : a;
+    /* where the inlays sit, fret 1 to 24: 0 empty, 1 centre, 2 bass side, 3 treble side, 4 both, 5 two on the bass side, 6 two on the treble side.
+       Offset inlays keep both octave markers on the same side (RAFAŁ 29 Dec 2026). */
+    const imap = () => {
+      const a = Array(24).fill(0),
+        blk = S.inlay === 'block',
+        pos = S.ipos;
+      for (const n of blk ? [1, 3, 5, 7, 9, 12, 15, 17, 19, 21, 24] : [3, 5, 7, 9, 12, 15, 17, 19, 21, 24]) {
+        const side = pos === 'u' || (pos === 'o' && n < 13) ? 2 : pos === 'c' ? 0 : 3;
+        a[n - 1] = blk ? 1 : n % 12 ? side || 1 : side ? side + 3 : 4;
+      }
+      return a;
     };
-    const imap = () => (S.ipos === 'x' ? [...S.imap].map(Number) : ISTD(S.ipos, S.inlay === 'block'));
-    const INW = ['empty', 'centre', 'up, bass side', 'down, treble side', 'up and down'];
     const size = () => {
       const d = Math.min(devicePixelRatio || 1, 2);
       cv.width = Math.round(cv.clientWidth * d);
@@ -5984,10 +6190,12 @@ window.RufBuilder = {
     ro.observe($('.bs'));
     /* ---- interface */
     const steps = () => ST;
-    const shown = g => level === 3 || g.id in DOC;
-    const opts = g => (level === 3 || !DOC[g.id] ? g.o : g.o.filter(o => DOC[g.id].includes(o[0]) || [].concat(S[g.id]).includes(o[0])));
-    const optz = g => (g.id === 'ipos' && S.inlay === 'block' ? opts(g).filter(o => ['c', '12', 'x'].includes(o[0])) : opts(g));
-    const pl = v => (v ? `<small>+${eur(v)}</small>` : '');
+    const shown = g => !(g.hid && g.hid(S)) && (level === 3 || g.id in doc(S));
+    const opts = g => {
+      const d = level === 3 ? 0 : doc(S)[g.id];
+      return g.o.filter(o => (!g.only || g.only(S, o[0])) && (!d || d.includes(o[0]) || [].concat(S[g.id]).includes(o[0])));
+    };
+    const pl = (v, o) => (v ? `<small>${o && o[5] ? 'from ' : '+'}${eur(v)}</small>` : '');
     const swc = (g, o) => {
       const c = o[4];
       return c === 'body'
@@ -5998,22 +6206,24 @@ window.RufBuilder = {
             ? `linear-gradient(90deg,${S.pc} 50%,${S.pc2} 50%)`
             : c === 'any'
               ? 'conic-gradient(#f42a8b,#f2d210,#12cfc0,#6a2bb8,#f42a8b)'
-              : c;
+              : o[6]
+                ? `${c} url(${o[6]}) center/cover`
+                : c;
     };
     const group = g => {
-      if (!on(g)) return '';
-      const h = `<legend>${g.t}</legend>${g.s ? `<p class="gs">${g.s}</p>` : ''}`;
+      if (!on(g) || (g.o && g.ty !== 'multi' && opts(g).length < 2)) return '';
+      const h = `<legend>${ttl(g)}</legend>${g.s ? `<p class="gs">${g.s}</p>` : ''}`;
       if (g.ty === 'color') {
         const v = S[g.id];
-        return `<fieldset data-g="${g.id}">${h}<div class="cl">${(g.pal ? PAL : COL).map(c => `<button data-c="${c[1]}" aria-pressed="${c[1] === v}" aria-label="${c[0]}" title="${c[0]}" style="--c:${c[1]}"></button>`).join('')}<label class="cp" style="--c:${v}"><input type="color" value="${v}" aria-label="Any colour"><span>Any colour</span></label>${g.id === 'color' ? '<label class="cf"><input type="file" accept="image/*" data-steal><span>Steal one from a photo</span></label>' : ''}</div><div class="steal" hidden></div></fieldset>`;
+        return `<fieldset data-g="${g.id}">${h}<div class="cl">${(g.pal ? PAL : COL).map(c => `<button data-c="${c[1]}" aria-pressed="${c[1] === v}" aria-label="${c[0]}" title="${c[0]}" style="--c:${c[1]}"></button>`).join('')}${g.nul ? `<button class="nc" data-c="none" aria-pressed="${!v}" aria-label="None">None</button>` : ''}<label class="cp" style="--c:${v || '#77706a'}"><input type="color" value="${v || '#77706a'}" aria-label="Any colour"><span>Any colour</span></label>${g.id === 'color' ? '<label class="cf"><input type="file" accept="image/*" data-steal><span>Steal one from a photo</span></label>' : ''}</div><div class="steal" hidden></div></fieldset>`;
       }
       const mu = g.ty === 'multi',
         cur = [].concat(S[g.id]);
-      return `<fieldset data-g="${g.id}" class="${g.ty || ''}">${h}<div class="os">${optz(g)
+      return `<fieldset data-g="${g.id}" class="${g.ty || ''}">${h}<div class="os">${opts(g)
         .map(o => {
           const w = bad(g, o[0]),
             a = cur.includes(o[0]);
-          return `<button data-o="${o[0]}" aria-pressed="${a}" ${w ? `aria-disabled="true" title="${w}"` : ''}>${g.ty === 'model' ? `<img src="${img(M[o[0]] || '')}" alt="">` : ''}${g.ty === 'sw' ? `<i style="background:${swc(g, o)}"></i>` : ''}<span><b>${o[1]}</b>${o[3] ? `<em>${o[3]}</em>` : ''}</span>${pl(w ? 0 : g.pr ? g.pr(S, o[0], o[2]) : o[2])}</button>`;
+          return `<button data-o="${o[0]}" aria-pressed="${a}" ${w ? `aria-disabled="true" title="${w}"` : ''}>${g.ty === 'model' ? `<img src="${img(M[o[0]] || '')}" alt="">` : ''}${g.ty === 'sw' ? `<i style="background:${swc(g, o)}"></i>` : ''}<span><b>${o[1]}</b>${dsc(o) ? `<em>${dsc(o)}</em>` : ''}</span>${pl(w ? 0 : g.pr ? g.pr(S, o[0], o[2]) : o[2], o)}</button>`;
         })
         .join(
           '',
@@ -6025,7 +6235,7 @@ window.RufBuilder = {
         )
         .join(
           '',
-        )}${g.id === 'ipos' && S.ipos === 'x' ? `<p class="gs" style="margin-top:18px">${S.inlay === 'block' ? 'Tap a fret to put a block there or take it away.' : 'Tap a fret to change it: centre, up, down, both, empty.'}</p><div class="ifr">${[...S.imap].map((v, i) => `<button data-fr="${i}" data-v5="${v}" aria-label="Fret ${i + 1}: ${INW[v]}"><i></i><i></i><i></i><small>${i + 1}</small></button>`).join('')}</div>` : ''}</fieldset>`;
+        )}</fieldset>`;
     };
     /* plain-words setup: reads what you type and sets the options it recognises (EN + PL) */
     let ANS = null,
@@ -6053,11 +6263,9 @@ window.RufBuilder = {
       ['offset (up|bass)( side)?|bass[- ]side( inlays?)?', { ipos: 'u' }],
       ['offset (down|treble)( side)?|treble[- ]side( inlays?)?', { ipos: 'd' }],
       ['offset( mixed| inlays?)?|inlay\\w* z boku', { ipos: 'o' }],
-      [
-        '(inlay\\w* )?(only )?(at |on )?(the )?12(th)?( fret)? only|only (at |on )?(the )?12(th)?( fret)?|tylko (na )?12( prog\\w*)?',
-        { ipos: '12' },
-      ],
-      ['bohr|bass guitar|bass|basów\\w*|bas\\b', { model: 'bohr', strings: '5' }],
+      ['bohr|bass guitar|bass|basów\\w*|bas\\b', { model: 'bohr' }],
+      ['headless|bez główk\\w*', { hl: 'hl' }],
+      ['riviera', { bridge: 'rv' }],
       ['vinci|flying v|v[- ]shape\\w*|\\bv\\b', { model: 'vinci' }],
       ['euler|explorer', { model: 'euler' }],
       ['thales|tele\\w*', { model: 'thales' }],
@@ -6070,6 +6278,7 @@ window.RufBuilder = {
       ['left[- ]?hand\\w*|lefty|leworęczn\\w*|lewor\\w*', { hand: 'l' }],
       ['multi[- ]?scale|fanned( frets)?|multiskal\\w*', { scale: 'multi' }],
       ['true temperament', { scale: 'tt' }],
+      ['bariton\\w*|baryton\\w*', { scale: '27' }],
       ['27 ?(in|inch|cal\\w*|")', { scale: '27' }],
       ['forged( carbon)?', { top: 'carbon', carbon: 'forged' }],
       ['spaghetti', { top: 'carbon', carbon: 'spag' }],
@@ -6124,7 +6333,7 @@ window.RufBuilder = {
       ['piezo', { add: 'pz' }],
       ['push[- ]?pull', { add: 'pp' }],
       ['relic\\w*|worn|postarz\\w*', { mods: 'relic' }],
-      ['scallop\\w*', { mods: 'sc' }],
+      ['anti[- ]?bacterial|antybakter\\w*', { mods: 'anti' }],
       ['heavy core|heavy|ciężk\\w*', { core: 'h' }],
       ['light\\w*|lekk\\w*', { core: 'l' }],
       ['hard ?case|twardy futerał', { case: 'h' }],
@@ -6182,6 +6391,7 @@ window.RufBuilder = {
       if (P.fx && P.top !== 'paint') (delete P.top, delete P.tint);
       const left = r.split(/[\s,.;:!?|/()+&-]+/).filter(w => w && !STOP.test(w));
       brief = t;
+      if (P.model === 'bohr' && P.bridge === 'hip') P.bridge = 'hs';
       const n = Object.keys(P).length + add.length + mods.length;
       if (!n) {
         ANS = { ok: [], left };
@@ -6189,9 +6399,10 @@ window.RufBuilder = {
         ui(true);
         return;
       }
-      S = { ...DEF, add: [], mods: [], ...P };
+      S = fresh(P);
       S.add = add;
       S.mods = mods;
+      if (P.hw && !P.kcol) S.kcol = P.hw;
       if (S.top !== 'paint') {
         S.head = 'carbon';
         S.nlook = 'carbon';
@@ -6202,25 +6413,17 @@ window.RufBuilder = {
       }
       const w0 = fix();
       level = 2;
-      for (const g of G) {
-        if (!on(g)) continue;
-        const v = [].concat(S[g.id]);
-        const d = [].concat(DEF[g.id]);
-        if (v.join() === d.join()) continue;
-        const a = DOC[g.id];
-        if (PLAIN[g.id]) continue;
-        if (a === undefined || (a && v.some(x => !a.includes(x)))) level = 3;
-      }
+      if (prof()) level = 3;
       const lb = k => {
         const g = BY[k];
         if (!g) return '';
         if (g.ty === 'color') {
           const c = COL.find(q => q[1] === S[k]);
-          return (NMS[k] || g.t) + ': ' + (c ? c[0] : { '#1f7a35': 'Green', '#d8a63a': 'Gold' }[S[k]] || S[k]);
+          return nm(g) + ': ' + (c ? c[0] : { '#1f7a35': 'Green', '#d8a63a': 'Gold' }[S[k]] || S[k]);
         }
         const o = (g.o || []).find(q => q[0] === S[k]);
         return o
-          ? g.t.replace('What do you want to see?', 'Top').replace('You play', 'Hand').replace('Made by', 'Pickups by') + ': ' + o[1]
+          ? ttl(g).replace('What do you want to see?', 'Top').replace('You play', 'Hand').replace('Made by', 'Pickups by') + ': ' + o[1]
           : '';
       };
       const ok = Object.keys(P)
@@ -6244,36 +6447,35 @@ window.RufBuilder = {
       .map(([l, a, b]) => `<button data-l="${l}" aria-pressed="${level === l}"><b>${a}</b><span>${b}</span></button>`)
       .join(
         '',
-      )}</div><p class="gs" style="margin-top:12px">Both start at ${eur(BASE)}. If you switch, you start with a clean guitar.</p></div>
+      )}</div><p class="gs" style="margin-top:12px">Guitars start at ${eur(BASE)} and the bass at ${eur(BASEB)} in both. If you switch, you keep the shape and start clean.</p></div>
 <div class="tell"><h2>Or just tell us</h2><p class="gs">Describe the guitar in your own words and we’ll set it up. You can change everything after.</p><textarea rows="3" data-brief aria-label="Describe your guitar" placeholder="Seven-string Vinci, black with gold splatter, EverTune, Fishman pickups, high gloss">${brief.replace(/</g, '&lt;')}</textarea><button class="btn" data-ask>Set it up</button><div class="an" aria-live="polite">${ANS ? (ANS.ok.length ? `<p><b>Done.</b> ${ANS.ok.join('. ')}.</p>${ANS.w && ANS.w[0] ? `<p>${ANS.w[0]}</p>` : ''}${ANS.left.length ? `<p>We didn’t recognise: ${ANS.left.join(', ').replace(/</g, '&lt;')}. Your description goes to the builder with the order.</p>` : ''}` : '<p>We didn’t recognise anything there. Try a shape, a colour, a bridge or a pickup brand.</p>') : ''}</div></div>
-<div class="old"><label class="ld"><b>Built one before?</b><span>Paste your code and carry on where you left off.</span><input data-load placeholder="RUF3…" autocomplete="off"></label><p class="lc" aria-live="polite"></p></div></div>`;
+<div class="old"><label class="ld"><b>Built one before?</b><span>Paste your code and carry on where you left off.</span><input data-load placeholder="RUF4…" autocomplete="off"></label><p class="lc" aria-live="polite"></p></div></div>`;
     const done = () => {
       const l = lines(),
         t = total(),
         pf = prof(),
         x = l.filter(a => a[2]),
         f = l.filter(a => !a[2]);
-      const c = k => (S[k].startsWith('#') ? (COL.find(q => q[1] === S[k]) || [0, 0])[0] || S[k] : S[k]);
+      const c = k => (!S[k] ? 'None' : S[k].startsWith('#') ? (COL.find(q => q[1] === S[k]) || [0, 0])[0] || S[k] : S[k]);
       const cols = G.filter(g => g.ty === 'color' && on(g))
-        .map(g => `<li><span>${g.t}</span><b><i style="background:${S[g.id]}"></i>${c(g.id)}</b></li>`)
+        .map(g => `<li><span>${ttl(g)}</span><b><i style="background:${S[g.id] || 'none'}"></i>${c(g.id)}</b></li>`)
         .join('');
-      return `<div class="dn"><div><p class="deg1">You’ve built a ${pf ? 'Professor' : 'Doctor'}.</p>${pf ? '<p class="incl"><b>Included:</b> a call with your builder before we start, and your guitar’s own Thesis, a small book with its number, specification and photos from the bench.</p>' : ''}<label class="nm">Name your guitar<input maxlength="30" value="${name.replace(/"/g, '&quot;')}" placeholder="Everybody names it sooner or later" data-name></label><ul class="ls"><li><span>${BY.model.o.find(o => o[0] === S.model)[1]}, base price</span><b>${eur(BASE)}</b></li>${x.map(([g, o, p]) => `<li><span>${NMS[g.id] || g.t}: ${o[1]}${txo(g, o[0])}</span><b>+${eur(p)}</b></li>`).join('')}<li class="sum"><span>Together</span><b>${eur(t)}</b></li></ul><details><summary>Everything else on this guitar</summary><ul class="ls">${cols}${f.map(([g, o]) => `<li><span>${NMS[g.id] || g.t}</span><b>${o[1]}${txo(g, o[0])}</b></li>`).join('')}</ul></details></div>
-<div class="pan2"><h2>${eur(t)}</h2><p style="margin:-10px 0 16px">Ready in ${wait()}.</p>${opt.regions ? `<div style="margin:0 0 18px">${opt.regions()}<p class="gs" style="margin:8px 0 0">${opt.regionNote()}</p></div>` : ''}<div class="py"><div><b>Half now, half when it’s ready</b><div class="big">${eur(t / 2)}</div><button class="btn" data-buy="half">Start with half</button></div><div><b>Spread it out, 0%</b><p style="font-size:24px;margin:6px 0"><span data-mon>${eur(t / months)}</span> a month, <b data-mn>${months}</b> times</p><input type="range" min="6" max="10" value="${months}" data-mo aria-label="Number of months"><p class="gs" style="margin:4px 0 0">We start building right away and ship after your last payment.</p><button class="btn o" data-buy="part">Spread it out, 0%</button></div></div><p class="gs">Prefer to pay all at once? It’s ${eur(t * 0.95)}, 5% less.</p><p class="cd" data-bm aria-live="polite"></p><p><button class="btn o" style="padding-left:0" data-send>Talk it through with the builder first</button></p><div class="sv"><button class="btn o" data-copy>${opt.link ? 'Copy the link' : 'Copy the build code'}</button><button class="btn o" data-png>Save the picture</button></div><p class="cd" aria-live="polite"></p></div></div><div class="sf"></div>`;
+      return `<div class="dn"><div><p class="deg1">You’ve built a ${pf ? 'Professor' : 'Doctor'}.</p>${pf ? '<p class="incl"><b>Included:</b> a call with your builder before we start, and your guitar’s own Thesis, a small book with its number, specification and photos from the bench.</p>' : ''}<label class="nm">Name your guitar<input maxlength="30" value="${name.replace(/"/g, '&quot;')}" placeholder="Everybody names it sooner or later" data-name></label><ul class="ls"><li><span>${BY.model.o.find(o => o[0] === S.model)[1]}, base price</span><b>${eur(base0(S))}</b></li>${x.map(([g, o, p]) => `<li><span>${nm(g)}: ${o[1]}${txo(g, o[0])}</span><b>${o[5] ? 'from ' : '+'}${eur(p)}</b></li>`).join('')}<li class="sum"><span>Together</span><b>${sum()}</b></li></ul><details><summary>Everything else on this guitar</summary><ul class="ls">${cols}${f.map(([g, o]) => `<li><span>${nm(g)}</span><b>${o[1]}${txo(g, o[0])}</b></li>`).join('')}</ul></details><label class="tx wish"><b>Anything else on your dream list?</b><span>Scalloping, a monkey grip or something else entirely. Tell us here and we’ll quote it personally.</span><textarea rows="3" maxlength="600" data-wish>${wish.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea></label></div>
+<div class="pan2"><h2>${sum()}</h2><p style="margin:-10px 0 16px">Ready in ${wait()}.</p>${opt.regions ? `<div style="margin:0 0 18px">${opt.regions()}<p class="gs" style="margin:8px 0 0">${opt.regionNote()}</p></div>` : ''}${open_() ? `<p>Part of this guitar is priced by hand, so this is where it starts. Send us the build and we’ll come back with the exact price.</p><button class="btn" data-send>Get the exact price</button>` : `<div class="py"><div><b>Half now, half when it’s ready</b><div class="big">${eur(t / 2)}</div><button class="btn" data-buy="half">Start with half</button></div><div><b>Spread it out, 0%</b><p style="font-size:24px;margin:6px 0"><span data-mon>${eur(t / months)}</span> a month, <b data-mn>${months}</b> times</p><input type="range" min="6" max="10" value="${months}" data-mo aria-label="Number of months"><p class="gs" style="margin:4px 0 0">We start building right away and ship after your last payment.</p><button class="btn o" data-buy="part">Spread it out, 0%</button></div></div><p class="gs">Prefer to pay all at once? It’s ${eur(t * 0.95)}, 5% less.</p><p class="cd" data-bm aria-live="polite"></p><p><button class="btn o" style="padding-left:0" data-send>Talk it through with the builder first</button></p>`}<div class="sv"><button class="btn o" data-copy>${opt.link ? 'Copy the link' : 'Copy the build code'}</button><button class="btn o" data-png>Save the picture</button></div><p class="cd" aria-live="polite"></p></div></div><div class="sf"></div>`;
     };
     const enc = () => {
       const a = G.map(g =>
         g.ty === 'color'
-          ? S[g.id].slice(1)
+          ? S[g.id].slice(1) || '-'
           : g.ty === 'multi'
             ? g.o.map((o, i) => (S[g.id].includes(o[0]) ? i : '')).join('')
             : g.o.findIndex(o => o[0] === S[g.id]).toString(36),
       ).join('.');
-      const w = Object.entries(S.tx).filter(([k, v]) => v && S[k.split(':')[0]] === k.split(':')[1]);
+      const w = Object.entries(S.tx).filter(([k, v]) => v && [].concat(S[k.split(':')[0]]).includes(k.split(':')[1]));
+      if (wish) w.push(['wish', wish]);
       return (
-        'RUF3.' +
+        'RUF4.' +
         a +
-        '.' +
-        (S.ipos === 'x' ? S.imap : '') +
         '.' +
         (w.length
           ? btoa(unescape(encodeURIComponent(JSON.stringify(w))))
@@ -6285,21 +6487,24 @@ window.RufBuilder = {
     };
     const dec = t => {
       const a = t.trim().replace(/^.*#/, '').split('.');
-      if (a[0] !== 'RUF3' || a.length !== G.length + 3) return false;
+      if (a[0] !== 'RUF4' || a.length !== G.length + 2) return false;
       let tx = {};
+      wish = '';
       try {
-        if (a[G.length + 2])
-          for (const [k, v] of JSON.parse(decodeURIComponent(escape(atob(a[G.length + 2].replace(/-/g, '+').replace(/_/g, '/'))))))
-            if (typeof v === 'string') tx[k] = v.slice(0, 120);
+        if (a[G.length + 1])
+          for (const [k, v] of JSON.parse(decodeURIComponent(escape(atob(a[G.length + 1].replace(/-/g, '+').replace(/_/g, '/'))))))
+            if (typeof v === 'string') k === 'wish' ? (wish = v.slice(0, 600)) : (tx[k] = v.slice(0, 120));
       } catch (e) {}
-      const n = { tx, imap: /^[0-4]{24}$/.test(a[G.length + 1]) ? a[G.length + 1] : DEF.imap };
+      const n = { tx };
       G.forEach((g, i) => {
         const v = a[i + 1];
         n[g.id] =
           g.ty === 'color'
             ? /^[0-9a-f]{6}$/i.test(v)
               ? '#' + v
-              : DEF[g.id]
+              : g.nul
+                ? ''
+                : DEF[g.id]
             : g.ty === 'multi'
               ? [...v]
                   .map(k => g.o[+k])
@@ -6331,8 +6536,8 @@ window.RufBuilder = {
     };
     const bar = () => {
       const t = total();
-      $('.tt').textContent = eur(t);
-      $('.mo').textContent = `${eur(t / 2)} to start, or ${eur(t / months)} × ${months}. ${wait()}`;
+      $('.tt').textContent = sum();
+      $('.mo').textContent = `${eur(t / 2)} to start, or ${eur(t / months)} × ${months}. Ready in ${wait()}`;
       const b = $('.bm');
       b.hidden = !budget;
       if (budget) {
@@ -6357,12 +6562,25 @@ window.RufBuilder = {
       $('.bs').classList.toggle('lh', S.hand === 'l');
       const n = !l
         ? 'The live preview knows the Schrödinger for now. Your choices still count.'
-        : S.strings === '7'
-          ? 'The preview shows six strings. Yours will have seven.'
-          : '';
+        : S.top === 'own'
+          ? 'The preview shows open carbon. Yours will be whatever we agree on.'
+          : S.top === 'paint' && S.fx === 'gfx'
+            ? 'The preview shows the plain colour. Your artwork goes on top.'
+            : S.multi === 'yes'
+              ? 'The preview shows a one-colour fretboard. Yours will have layers.'
+              : S.strings === '7'
+                ? 'The preview shows six strings. Yours will have seven.'
+                : '';
       $('.pn').textContent = note || n;
       $('.pn').classList.toggle('w', !!note);
     };
+    /* a step with nothing to choose says what you get */
+    const fixed = k =>
+      `<p>We’ve set this part up for you. To change it, pick Professor at the start.</p><ul class="fx">${G.filter(g => g.st === k && g.o && on(g) && g.ty !== 'multi' && !(g.hid && g.hid(S)))
+        .map(g => [ttl(g), g.o.find(o => o[0] === S[g.id])])
+        .filter(([, o]) => o && !['no', 's'].includes(o[0]))
+        .map(([n, o]) => `<li><span>${n}</span> <b>${o[1]}</b></li>`)
+        .join('')}</ul>`;
     const ui = keep => {
       const y = keep ? scrollY : null,
         ss = steps();
@@ -6385,9 +6603,9 @@ window.RufBuilder = {
                 : k === 'done'
                   ? done()
                   : `<h2 class="sh">${t}</h2>` +
-                    G.filter(g => g.st === k && shown(g))
+                    (G.filter(g => g.st === k && shown(g))
                       .map(group)
-                      .join('')
+                      .join('') || fixed(k))
             }</section>`,
         )
         .join('');
@@ -6403,22 +6621,31 @@ window.RufBuilder = {
     };
     const set = (k, v) => {
       const g = BY[k];
-      if (g.ty === 'multi') {
+      let sw = '';
+      if (k === 'model' && (v === 'bohr') !== bass(S)) {
+        /* guitar and bass have different parts: keep the look, start the rest from the right standard */
+        const keep = level === 3 ? ['hand', 'top', 'carbon', 'color', 'sheen'] : ['hand', 'color', 'sheen'];
+        S = fresh({ model: v, ...Object.fromEntries(keep.map(x => [x, S[x]])), ...(level === 3 || paint(S) ? {} : { top: 'carbon' }) });
+        if (S.top !== 'paint') S.burst = 'black';
+        sw = v === 'bohr' ? 'The bass has its own parts, so we set it up with our standard ones.' : 'Guitars have their own parts, so we set it up with our standard ones.';
+      } else if (g.ty === 'multi') {
         const a = S[k];
         S[k] = a.includes(v) ? a.filter(x => x !== v) : [...a, v];
       } else S[k] = v;
       if (k === 'top') {
         S.head = 'carbon';
-        if (v !== 'paint') S.nlook = 'carbon';
+        if (v !== 'paint') S.nlook = S.hback = 'carbon';
         if (v === 'paint') S.burst = 'no';
-        else if (S.burst === 'no' || S.burst === 'forged') {
+        else if (!['black', 'forged'].includes(S.burst)) {
           S.burst = 'black';
           S.bsize = 's';
         }
       }
+      /* knobs follow the hardware until you pick your own */
+      if (k === 'hw' && S.knobs !== 'strat' && ['black', 'chrome', 'gold', 'cosmo'].includes(v)) S.kcol = v;
       const c = fix();
-      note = c[0] || '';
-      log('konfigurator: ' + g.t, v);
+      note = sw || c[0] || '';
+      log('konfigurator: ' + ttl(g), v);
       ui(true);
       aim();
     };
@@ -6467,20 +6694,25 @@ window.RufBuilder = {
         cloth: pick(['hex', 'tartan', 'camo']),
         wood: pick(['zir', 'burl', 'flame']),
         fx: pick(['solid', 'solid', 'sparkle', 'pearl', 'cham', 'spl', 'spl2', 'crack', 'camo']),
-        burst: top === 'paint' ? pick(['no', 'no', 'black', 'col', 'forged']) : 'black',
+        color3: h(),
+        color4: '',
+        bcolor2: h(),
+        burst: top === 'paint' ? pick(['no', 'no', 'black', 'col', 'dual']) : pick(['black', 'black', 'forged']),
+        ncarb: pick(['twill', 'twill', 'spag', 'forged']),
         bsize: pick(['s', 'm', 'l']),
         sheen: pick(['satin', 'gloss']),
         board: pick(BOARD)[0],
         inlay: pick(['hex', 'ring', 'block']),
         ipos: pick(['c', 'o']),
         icol: pick(['w', 'm', 'g', 'a']),
-        hw: pick(['black', 'cosmo', 'chrome', 'gold']),
+        hw: pick(['black', 'chrome', 'gold']),
         pcol: pick(['b', 'z', 'own']),
         pc: h(),
         head: pick(['match', 'carbon']),
       };
       if (S.color2 === S.color) S.color2 = '#0c0c0d';
-      if (S.top !== 'paint') S.head = 'carbon';
+      if (S.top !== 'paint') S.head = S.nlook = S.hback = 'carbon';
+      S.kcol = S.knobs === 'strat' ? 'own' : S.hw;
       level = 3;
       if (S.board === 'maple' && S.icol === 'w') S.icol = 'b';
       fix();
@@ -6504,17 +6736,6 @@ window.RufBuilder = {
       const b = e.target.closest('button');
       if (!b) return;
       const d = b.dataset;
-      if ('fr' in d) {
-        const m = [...S.imap],
-          i = +d.fr;
-        m[i] = S.inlay === 'block' ? (+m[i] ? 0 : 1) : (+m[i] + 1) % 5;
-        S.imap = m.join('');
-        draw();
-        ui(true);
-        el.querySelector(`[data-fr="${i}"]`)?.focus({ preventScroll: true });
-        return;
-      }
-      if (d.o === 'x' && b.closest('[data-g=ipos]') && S.ipos !== 'x') S.imap = imap().join('');
       if (d.s) go(d.s);
       else if ('next' in d) {
         const s = steps(),
@@ -6532,7 +6753,8 @@ window.RufBuilder = {
       } else if (d.l) {
         if (+d.l !== level) {
           level = +d.l;
-          S = { ...DEF, add: [], mods: [] };
+          S = fresh({ model: S.model });
+          wish = '';
           user = null;
           ANS = null;
           brief = '';
@@ -6545,13 +6767,6 @@ window.RufBuilder = {
         log('konfigurator: poziom', LV[level]);
         ui(true);
         aim();
-      } else if (d.p) {
-        S = { ...DEF, add: [], mods: [], ...PRE[d.p][1] };
-        fix();
-        note = '';
-        log('konfigurator: gotowy build', PRE[d.p][0]);
-        ui(true);
-        aim();
       } else if (d.o) {
         const g = b.closest('[data-g]').dataset.g;
         const w = bad(BY[g], d.o);
@@ -6561,7 +6776,7 @@ window.RufBuilder = {
           return;
         }
         set(g, d.o);
-      } else if (d.c) set(b.closest('[data-g]').dataset.g, d.c);
+      } else if (d.c) set(b.closest('[data-g]').dataset.g, d.c === 'none' ? '' : d.c);
       else if ('keep' in d) {
         shelf = [
           { s: JSON.stringify(S), t: thumb(), n: name || BY.model.o.find(o => o[0] === S.model)[1] + ' ' + (shelf.length + 1), p: total() },
@@ -6623,10 +6838,10 @@ window.RufBuilder = {
     });
     const text = () =>
       `${brief ? 'In their words: ' + brief + '\n' : ''}${name ? name + '\n' : ''}${lines()
-        .map(([g, o]) => `${NMS[g.id] || g.t}: ${o[1]}${txo(g, o[0])}`)
+        .map(([g, o]) => `${nm(g)}: ${o[1]}${txo(g, o[0])}`)
         .join('\n')}\n${G.filter(g => g.ty === 'color' && on(g))
-        .map(g => `${g.t}: ${S[g.id]}`)
-        .join('\n')}\nTotal: ${eur(total())}\n${enc()}`;
+        .map(g => `${ttl(g)}: ${S[g.id] || 'none'}`)
+        .join('\n')}${wish ? '\nAnything else: ' + wish : ''}\nTotal: ${sum()}\n${enc()}`;
     el.addEventListener('input', e => {
       const t = e.target,
         d = t.dataset;
@@ -6650,6 +6865,7 @@ window.RufBuilder = {
         $('[data-mn]').textContent = months;
         bar();
       } else if ('name' in d) name = t.value;
+      else if ('wish' in d) wish = t.value;
       else if ('z' in d) {
         user.z = +t.value;
         draw();
@@ -6660,7 +6876,7 @@ window.RufBuilder = {
           ui(true);
           aim();
           go('done');
-        } else $('.lc').textContent = 'That code is not complete. Copy all of it, from RUF3 to the end.';
+        } else $('.lc').textContent = 'That code is not complete. Copy all of it, from RUF4 to the end. A code that starts with RUF3 comes from the old price list and won’t open here.';
       }
     });
     el.addEventListener('change', e => {
@@ -7217,7 +7433,7 @@ P.build = l => [
       state: k.startsWith('f-')
         ? RufBuilder.FIN[k.slice(2).split('~')[0]]
         : k.startsWith('m-')
-          ? { model: k.slice(2), strings: k === 'm-bohr' ? '5' : '6' }
+          ? { model: k.slice(2) }
           : null,
       log,
       send: o => {
@@ -7274,7 +7490,7 @@ P.custom = () => [
 <div class="y"><h2>Build your own</h2>
 <div class="pr1">from ${eur(2799)}</div>
 <p>Every shape we make, in one configurator. Start from a guitar that already works and change what you like. You only pay for what you add.</p>
-<ul><li>6 to 9 months, more for the wild ones</li>
+<ul><li>Under 12 months, faster if you need it</li>
 <li>Any plain colour or open carbon at the same price</li>
 <li>Two views: the essentials, or every single option</li>
 </ul>
@@ -8115,9 +8331,9 @@ const HO = 'the fretboard, all the electronics and the finish',
     ['Thales, peonies', 'hs-peony', 1, HO, 'Printed fabric on the body, neck and headstock, light Ruffaine inside.', 'cloth'],
     ['Schrödinger 6, red veneer', 'hs-red', 1, HO, 'Red wood veneer on the top and headstock, open carbon back, light Ruffaine inside.', 'wood'],
   ],
-  /* half-stock prices come from the configurator, so they can never drift apart */
+  /* half-stock prices come from the configurator, so they can never drift apart. Fabric and wood tops count half here (RAFAŁ 29 Dec 2026) */
   cfg = (id, o) => RufBuilder.G.find(g => g.id === id).o.find(x => x[0] === o)[2],
-  hsp = (top, fin, board) => RufBuilder.BASE + cfg('top', top) + (fin === 'relic' ? cfg('mods', 'relic') : 0) + (board === 'Another Richlite' ? cfg('board', 'blue') : 0),
+  hsp = (top, fin, board) => RufBuilder.BASE + cfg('top', top) / 2 + (fin === 'relic' ? cfg('mods', 'relic') : 0) + (board === 'Another Richlite' ? cfg('board', 'blue') : 0),
   ST = ['Laminated and filled', 'Fretted', 'Finished', 'Assembled'];
 const card = g =>
   `<article class="g"><a class="i" href="#/guitar/${g.id}"><img src="${g.im[0]}.jpg" alt="${g.m} ${g.s} ${g.n}" loading="lazy"></a><h3><a href="#/guitar/${g.id}">${g.n}</a></h3>
